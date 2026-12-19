@@ -8,7 +8,9 @@
      2. trg_SahaKiralama_Otomasyon (SahaKiralamalari - AFTER INSERT, UPDATE)
      3. trg_Brans_Fiyat_Update     (Branslar        - AFTER UPDATE)
      4. trg_Uye_Delete             (Uyeler          - INSTEAD OF DELETE / Soft Delete)
-     5. trg_KursGrubu_Kontrol      (KursGruplari    - AFTER INSERT, UPDATE)
+     5. trg_KursGrubu_Kontrol             (KursGruplari    - AFTER INSERT, UPDATE)
+     6. trg_Saha_Kapasite_Kontrol         (Sahalar         - AFTER UPDATE)
+     7. TR_KursGruplari_BransSahaKontrol  (KursGruplari    - AFTER INSERT, UPDATE)
    ============================================================================ */
 
 USE SporKursMerkeziDB;
@@ -367,6 +369,57 @@ BEGIN
     )
     BEGIN
         RAISERROR (N'Saha kapasitesi, bu sahaya bağlı mevcut kurs grubunun kontenjanının altına düşürülemez!', 16, 1);
+        ROLLBACK TRANSACTION;
+        RETURN;
+    END;
+END;
+GO
+
+-- 7. Trigger: Kurs Grubu Branş - Saha ve Branş - Eğitmen Tutarlılık Kontrolü
+CREATE OR ALTER TRIGGER dbo.TR_KursGruplari_BransSahaKontrol
+ON dbo.KursGruplari
+AFTER INSERT, UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- Pasif sahaya yeni kurs grubu açılmasını veya sahanın pasif bir sahaya taşınmasını engelle
+    IF EXISTS (
+        SELECT 1
+        FROM inserted I
+        LEFT JOIN deleted D ON I.KursGrupID = D.KursGrupID
+        INNER JOIN dbo.Sahalar S ON I.SahaID = S.SahaID
+        WHERE (D.KursGrupID IS NULL OR I.SahaID <> D.SahaID)
+          AND S.AktifMi = 0
+    )
+    BEGIN
+        RAISERROR (N'Pasif durumdaki bir sahaya kurs grubu atanamaz!', 16, 1);
+        ROLLBACK TRANSACTION;
+        RETURN;
+    END;
+
+    -- Branş - Saha eşleşme kontrolü (Sahalar.BransID = KursGruplari.BransID)
+    IF EXISTS (
+        SELECT 1
+        FROM inserted I
+        INNER JOIN dbo.Sahalar S ON I.SahaID = S.SahaID
+        WHERE I.BransID <> S.BransID
+    )
+    BEGIN
+        RAISERROR (N'Branş-Saha uyuşmazlığı: Kurs grubunun branşı ile seçilen sahanın branşı aynı olmalıdır!', 16, 1);
+        ROLLBACK TRANSACTION;
+        RETURN;
+    END;
+
+    -- Branş - Eğitmen eşleşme kontrolü (Egitmenler.BransID = KursGruplari.BransID)
+    IF EXISTS (
+        SELECT 1
+        FROM inserted I
+        INNER JOIN dbo.Egitmenler E ON I.EgitmenID = E.EgitmenID
+        WHERE I.BransID <> E.BransID
+    )
+    BEGIN
+        RAISERROR (N'Branş-Eğitmen uyuşmazlığı: Kurs grubunun branşı ile seçilen eğitmenin branşı aynı olmalıdır!', 16, 1);
         ROLLBACK TRANSACTION;
         RETURN;
     END;

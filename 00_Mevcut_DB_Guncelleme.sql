@@ -1061,6 +1061,62 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
+    DECLARE @SeciliBransAdi NVARCHAR(50) = (SELECT BransAdi FROM dbo.Branslar WHERE BransID = @BransID);
+    IF @SeciliBransAdi IS NULL
+    BEGIN
+        RAISERROR (N'Seçilen branş bulunamadı!', 16, 1);
+        RETURN;
+    END;
+
+    DECLARE @SahaBransID INT, @SahaAktifMi BIT, @SahaAdi NVARCHAR(60), @SahaBransAdi NVARCHAR(50);
+    SELECT
+        @SahaBransID  = S.BransID,
+        @SahaAktifMi  = S.AktifMi,
+        @SahaAdi      = S.SahaAdi,
+        @SahaBransAdi = B.BransAdi
+    FROM dbo.Sahalar S
+    INNER JOIN dbo.Branslar B ON S.BransID = B.BransID
+    WHERE S.SahaID = @SahaID;
+
+    IF @SahaBransID IS NULL
+    BEGIN
+        RAISERROR (N'Seçilen saha bulunamadı!', 16, 1);
+        RETURN;
+    END;
+
+    IF @SahaAktifMi = 0
+    BEGIN
+        RAISERROR (N'Seçilen saha (%s) pasif durumda olduğu için kurs grubu açılamaz!', 16, 1, @SahaAdi);
+        RETURN;
+    END;
+
+    IF @SahaBransID <> @BransID
+    BEGIN
+        RAISERROR (N'Branş-Saha uyuşmazlığı: "%s" branşı için "%s" sahası (%s branşına ait) seçilemez!', 16, 1, @SeciliBransAdi, @SahaAdi, @SahaBransAdi);
+        RETURN;
+    END;
+
+    DECLARE @EgitmenBransID INT, @EgitmenAdi NVARCHAR(80), @EgitmenBransAdi NVARCHAR(50);
+    SELECT
+        @EgitmenBransID  = E.BransID,
+        @EgitmenAdi      = E.AdSoyad,
+        @EgitmenBransAdi = B.BransAdi
+    FROM dbo.Egitmenler E
+    INNER JOIN dbo.Branslar B ON E.BransID = B.BransID
+    WHERE E.EgitmenID = @EgitmenID;
+
+    IF @EgitmenBransID IS NULL
+    BEGIN
+        RAISERROR (N'Seçilen eğitmen bulunamadı!', 16, 1);
+        RETURN;
+    END;
+
+    IF @EgitmenBransID <> @BransID
+    BEGIN
+        RAISERROR (N'Branş-Eğitmen uyuşmazlığı: "%s" branşı için "%s" (%s eğitmeni) atanamaz!', 16, 1, @SeciliBransAdi, @EgitmenAdi, @EgitmenBransAdi);
+        RETURN;
+    END;
+
     INSERT INTO dbo.KursGruplari (BransID, SahaID, YasGrupID, EgitmenID, Gun, BaslangicSaati, BitisSaati, Kontenjan)
     VALUES (@BransID, @SahaID, @YasGrupID, @EgitmenID, @Gun, @BaslangicSaati, @BitisSaati, @Kontenjan);
 
@@ -1208,6 +1264,62 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM dbo.KursGruplari WHERE KursGrupID = @KursGrupID)
     BEGIN
         RAISERROR (N'Güncellenecek kurs grubu bulunamadı!', 16, 1);
+        RETURN;
+    END;
+
+    DECLARE @SeciliBransAdi NVARCHAR(50) = (SELECT BransAdi FROM dbo.Branslar WHERE BransID = @BransID);
+    IF @SeciliBransAdi IS NULL
+    BEGIN
+        RAISERROR (N'Seçilen branş bulunamadı!', 16, 1);
+        RETURN;
+    END;
+
+    DECLARE @SahaBransID INT, @SahaAktifMi BIT, @SahaAdi NVARCHAR(60), @SahaBransAdi NVARCHAR(50);
+    SELECT
+        @SahaBransID  = S.BransID,
+        @SahaAktifMi  = S.AktifMi,
+        @SahaAdi      = S.SahaAdi,
+        @SahaBransAdi = B.BransAdi
+    FROM dbo.Sahalar S
+    INNER JOIN dbo.Branslar B ON S.BransID = B.BransID
+    WHERE S.SahaID = @SahaID;
+
+    IF @SahaBransID IS NULL
+    BEGIN
+        RAISERROR (N'Seçilen saha bulunamadı!', 16, 1);
+        RETURN;
+    END;
+
+    IF @SahaAktifMi = 0
+    BEGIN
+        RAISERROR (N'Seçilen saha (%s) pasif durumda olduğu için kurs grubu güncellenemez!', 16, 1, @SahaAdi);
+        RETURN;
+    END;
+
+    IF @SahaBransID <> @BransID
+    BEGIN
+        RAISERROR (N'Branş-Saha uyuşmazlığı: "%s" branşı için "%s" sahası (%s branşına ait) seçilemez!', 16, 1, @SeciliBransAdi, @SahaAdi, @SahaBransAdi);
+        RETURN;
+    END;
+
+    DECLARE @EgitmenBransID INT, @EgitmenAdi NVARCHAR(80), @EgitmenBransAdi NVARCHAR(50);
+    SELECT
+        @EgitmenBransID  = E.BransID,
+        @EgitmenAdi      = E.AdSoyad,
+        @EgitmenBransAdi = B.BransAdi
+    FROM dbo.Egitmenler E
+    INNER JOIN dbo.Branslar B ON E.BransID = B.BransID
+    WHERE E.EgitmenID = @EgitmenID;
+
+    IF @EgitmenBransID IS NULL
+    BEGIN
+        RAISERROR (N'Seçilen eğitmen bulunamadı!', 16, 1);
+        RETURN;
+    END;
+
+    IF @EgitmenBransID <> @BransID
+    BEGIN
+        RAISERROR (N'Branş-Eğitmen uyuşmazlığı: "%s" branşı için "%s" (%s eğitmeni) atanamaz!', 16, 1, @SeciliBransAdi, @EgitmenAdi, @EgitmenBransAdi);
         RETURN;
     END;
 
@@ -2250,6 +2362,54 @@ BEGIN
     )
     BEGIN
         RAISERROR (N'Saha kapasitesi, bu sahaya bağlı mevcut kurs grubunun kontenjanının altına düşürülemez!', 16, 1);
+        ROLLBACK TRANSACTION;
+        RETURN;
+    END;
+END;
+GO
+
+-- 5.7. Kurs Grubu Branş - Saha ve Branş - Eğitmen Tutarlılık Kontrolü
+CREATE OR ALTER TRIGGER dbo.TR_KursGruplari_BransSahaKontrol
+ON dbo.KursGruplari
+AFTER INSERT, UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF EXISTS (
+        SELECT 1
+        FROM inserted I
+        LEFT JOIN deleted D ON I.KursGrupID = D.KursGrupID
+        INNER JOIN dbo.Sahalar S ON I.SahaID = S.SahaID
+        WHERE (D.KursGrupID IS NULL OR I.SahaID <> D.SahaID)
+          AND S.AktifMi = 0
+    )
+    BEGIN
+        RAISERROR (N'Pasif durumdaki bir sahaya kurs grubu atanamaz!', 16, 1);
+        ROLLBACK TRANSACTION;
+        RETURN;
+    END;
+
+    IF EXISTS (
+        SELECT 1
+        FROM inserted I
+        INNER JOIN dbo.Sahalar S ON I.SahaID = S.SahaID
+        WHERE I.BransID <> S.BransID
+    )
+    BEGIN
+        RAISERROR (N'Branş-Saha uyuşmazlığı: Kurs grubunun branşı ile seçilen sahanın branşı aynı olmalıdır!', 16, 1);
+        ROLLBACK TRANSACTION;
+        RETURN;
+    END;
+
+    IF EXISTS (
+        SELECT 1
+        FROM inserted I
+        INNER JOIN dbo.Egitmenler E ON I.EgitmenID = E.EgitmenID
+        WHERE I.BransID <> E.BransID
+    )
+    BEGIN
+        RAISERROR (N'Branş-Eğitmen uyuşmazlığı: Kurs grubunun branşı ile seçilen eğitmenin branşı aynı olmalıdır!', 16, 1);
         ROLLBACK TRANSACTION;
         RETURN;
     END;
