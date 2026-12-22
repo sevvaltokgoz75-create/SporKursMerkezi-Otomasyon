@@ -1,19 +1,8 @@
-/* ============================================================================
-   PROJE   : SporKursMerkeziDB - Spor Kurs Merkezi Otomasyonu
-   DOSYA   : 04_Stored_Procedureler.sql
-   AÇIKLAMA: 11 tablonun tamamı için CRUD Stored Procedure'leri, iş kuralı SP'leri
-             ve özel sorgu/rapor SP'leri.
-   NOT     : Üye listeleme ve okuma SP'leri varsayılan olarak aktif üyeleri
-             (AktifMi = 1) döndürür; pasif üyeler opsiyonel parametre ile
-             görüntülenebilir.
-   ============================================================================ */
 
 USE SporKursMerkeziDB;
 GO
 
-/* ============================================================================
-   1. BRANŞLAR CRUD SP'LERİ
-   ============================================================================ */
+
 
 CREATE OR ALTER PROCEDURE dbo.sp_Brans_Ekle
     @BransAdi          NVARCHAR(50),
