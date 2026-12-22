@@ -1,21 +1,5 @@
-/* ============================================================================
-   PROJE   : SporKursMerkeziDB - Spor Kurs Merkezi Otomasyonu
-   DOSYA   : 01_Veritabani_ve_Tablolar.sql
-   AÇIKLAMA: Veritabanı ve birbirine FK ile bağlı 11 tablonun şema tanımı.
-   NOT     : Eğer sunucunuzda eski SporKursMerkeziDB varsa ve sıfırdan kurulum
-             yapmak istiyorsanız aşağıdaki DROP bloğunun yorumunu kaldırabilirsiniz.
-   ============================================================================ */
 
-/*
-USE master;
-GO
-IF DB_ID(N'SporKursMerkeziDB') IS NOT NULL
-BEGIN
-    ALTER DATABASE SporKursMerkeziDB SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
-    DROP DATABASE SporKursMerkeziDB;
-END;
-GO
-*/
+
 
 IF DB_ID(N'SporKursMerkeziDB') IS NULL
 BEGIN
