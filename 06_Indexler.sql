@@ -1,10 +1,3 @@
-/* ============================================================================
-   PROJE   : SporKursMerkeziDB - Spor Kurs Merkezi Otomasyonu
-   DOSYA   : 06_Indexler.sql
-   AÇIKLAMA: Modüler Index tanımları (ders gereksinimi değişebileceği için
-             bağımsız dosyada tutulmuştur). Tüm tanımlar tekrar çalıştırılabilir.
-   İÇERİK  : 7 stratejik index (Covering, Unique, Composite ve Filtered).
-   ============================================================================ */
 
 USE SporKursMerkeziDB;
 GO
