@@ -1,9 +1,3 @@
-/* ============================================================================
-   PROJE   : SporKursMerkeziDB - Spor Kurs Merkezi Otomasyonu
-   DOSYA   : 03_Viewler.sql
-   AÇIKLAMA: Üye-ders detay view'ı, mevcut 4 istatistik view'ı (iyileştirilmiş)
-             ve VTYS özel sorgular gereksinimine uygun 7 ek analitik view.
-   ============================================================================ */
 
 USE SporKursMerkeziDB;
 GO
