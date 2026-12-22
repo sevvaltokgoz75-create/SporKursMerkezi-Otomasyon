@@ -1,10 +1,3 @@
-/* ============================================================================
-   PROJE   : SporKursMerkeziDB - Spor Kurs Merkezi Otomasyonu
-   DOSYA   : 07_Test_ve_Transaction_Senaryolari.sql
-   AÇIKLAMA: Tüm VTYS gereksinimlerini (ilişkiler, SP, trigger, index, özel
-             sorgular, soft delete ve TRANSACTION ROLLBACK/COMMIT) doğrulayan
-             uçtan uca test script'i.
-   ============================================================================ */
 
 USE SporKursMerkeziDB;
 GO
@@ -104,24 +97,7 @@ ROLLBACK TRANSACTION;
 SELECT BransID, BransAdi, AylikKursUcreti FROM dbo.Branslar WHERE BransID = 1;
 EXEC dbo.sp_BransFiyatLog_Listele @BransID = 1;
 
--- ÖRNEK 2 (OPSİYONEL - KALICI COMMIT):
--- NOT: Canlı veritabanında kalıcı +100 TL fiyat artışı ve 1 BransFiyatLoglari satırı
--- bırakmamak için yorum satırına alınmıştır. COMMIT testini canlıda kalıcı yapmak isterseniz
--- aşağıdaki bloğun yorumunu kaldırarak çalıştırabilirsiniz.
-/*
-BEGIN TRANSACTION;
-    DECLARE @MevcutUcret DECIMAL(10,2) = (SELECT AylikKursUcreti FROM dbo.Branslar WHERE BransID = 1);
-    DECLARE @YeniUcret   DECIMAL(10,2) = @MevcutUcret + 100.00;
-    EXEC dbo.sp_Brans_Guncelle
-        @BransID = 1,
-        @BransAdi = N'Yüzme',
-        @KiralanabilirMi = 0,
-        @SaatlikKiraUcreti = NULL,
-        @AylikKursUcreti = @YeniUcret;
-COMMIT TRANSACTION;
 
-EXEC dbo.sp_BransFiyatLog_Listele @BransID = 1;
-*/
 GO
 
 PRINT N'=== 7. ÖZEL SORGULAR VE RAPOR SP DOĞRULAMASI ===';
