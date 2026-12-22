@@ -1,11 +1,3 @@
-/* ============================================================================
-   PROJE   : SporKursMerkeziDB - Spor Kurs Merkezi Otomasyonu
-   DOSYA   : 02_Ornek_Veriler.sql
-   AÇIKLAMA: 7 branş, 8 saha, 3 yaş grubu, 8 eğitmen, 50 üye, 12 kurs grubu,
-             26 örnek kurs kaydı, 12 örnek saha kiralaması ve başlangıç logları.
-   DÜZELTME: Eski 02_Veriler_proje.sql dosyasındaki Okçuluk gruplarının (Grup 3 ve 8)
-             BransID=5 hatası BransID=4 (Okçuluk) olarak düzeltilmiştir.
-   ============================================================================ */
 
 USE SporKursMerkeziDB;
 GO
