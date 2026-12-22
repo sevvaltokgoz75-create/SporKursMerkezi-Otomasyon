@@ -1,21 +1,3 @@
-/* ============================================================================
-   PROJE   : SporKursMerkeziDB - Spor Kurs Merkezi Otomasyonu
-   DOSYA   : 00_Mevcut_DB_Guncelleme.sql
-   AÇIKLAMA: Mevcut canlı SporKursMerkeziDB veritabanını VERİ KAYBI OLMADAN
-             güncelleyen tek dosya, %100 idempotent (tekrar çalıştırılabilir)
-             migration script'i.
-
-   GÜVENLİK GARANTİLERİ:
-   - DROP DATABASE, DROP TABLE, TRUNCATE içermez.
-   - Mevcut kayıtları (50 üye, 13 kurs grubu, 50 kurs kaydı, 20.12.2026 kiralama vb.)
-     silmez veya değiştirmez.
-   - Mevcut çalışan index'leri (IX_Uyeler_AdSoyad, IX_SahaKiralamalari_Tarih,
-     IX_KursKayitlari_UyeID) silmez.
-   - FK_UyeSilmeLoglari_Uyeler eklemeden önce yetim (orphan) kayıt kontrolü yapar.
-   - SistemLoglari FK'lerinde Error 1785 (multiple cascade paths) riskini sıfırlamak
-     için ON DELETE NO ACTION kullanır.
-   - UX_Uyeler_Telefon için mükerrer kontrolü + WHERE Telefon IS NOT NULL uygular.
-   ============================================================================ */
 
 USE SporKursMerkeziDB;
 GO
@@ -25,12 +7,9 @@ SET QUOTED_IDENTIFIER ON;
 SET NOCOUNT ON;
 GO
 
-/* ============================================================================
-   BÖLÜM 1: EKSİK SÜTUN KONTROLLERİ (IF COL_LENGTH IS NULL)
-   ============================================================================ */
 PRINT N'[1/8] Eksik sütun kontrolleri yapılıyor...';
 
--- Uyeler.AktifMi (canlı DB'de mevcut, güvenlik amaçlı kontrol)
+
 IF COL_LENGTH(N'dbo.Uyeler', N'AktifMi') IS NULL
 BEGIN
     ALTER TABLE dbo.Uyeler
@@ -38,7 +17,7 @@ BEGIN
     PRINT N'  + Uyeler.AktifMi sütunu eklendi.';
 END;
 
--- SistemLoglari ilişkisel (nullable) FK sütunları
+
 IF COL_LENGTH(N'dbo.SistemLoglari', N'UyeID') IS NULL
 BEGIN
     ALTER TABLE dbo.SistemLoglari ADD UyeID INT NULL;
@@ -64,12 +43,10 @@ BEGIN
 END;
 GO
 
-/* ============================================================================
-   BÖLÜM 2: EKSİK FOREIGN KEY KONTROLLERİ (11/11 TABLO İLİŞKİSİ)
-   ============================================================================ */
+
 PRINT N'[2/8] Eksik Foreign Key bağlantıları kontrol ediliyor...';
 
--- 2.1. BransFiyatLoglari -> Branslar (canlı DB'de mevcut, idempotent kontrol)
+
 IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_BransFiyatLoglari_Branslar')
 BEGIN
     IF EXISTS (
@@ -89,7 +66,7 @@ BEGIN
     END;
 END;
 
--- 2.2. UyeSilmeLoglari -> Uyeler (Çözüm A: Soft Delete + Yetim Kayıt Güvenlik Kontrolü)
+
 IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_UyeSilmeLoglari_Uyeler')
 BEGIN
     IF EXISTS (
@@ -114,7 +91,7 @@ BEGIN
     END;
 END;
 
--- 2.3. SistemLoglari FK'leri (Error 1785 multiple cascade paths riskini sıfırlamak için ON DELETE NO ACTION)
+
 IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_SistemLoglari_Uyeler')
 BEGIN
     ALTER TABLE dbo.SistemLoglari
@@ -148,9 +125,7 @@ BEGIN
 END;
 GO
 
-/* ============================================================================
-   BÖLÜM 3: VIEW GÜNCELLEMELERİ VE ÖZEL SORGU VIEW'LARI (CREATE OR ALTER)
-   ============================================================================ */
+
 PRINT N'[3/8] View tanımları güncelleniyor (12 View)...';
 GO
 
@@ -435,13 +410,11 @@ WHERE U.AktifMi = 1
   AND KK.KalanDersHakki <= 2;
 GO
 
-/* ============================================================================
-   BÖLÜM 4: TAM CRUD + İŞ KURALI + RAPOR STORED PROCEDURE'LERİ (CREATE OR ALTER)
-   ============================================================================ */
+
 PRINT N'[4/8] Stored Procedure tanımları güncelleniyor...';
 GO
 
--- ---------- 4.1. BRANŞLAR ----------
+
 CREATE OR ALTER PROCEDURE dbo.sp_Brans_Ekle
     @BransAdi          NVARCHAR(50),
     @KiralanabilirMi   BIT,
@@ -542,13 +515,13 @@ BEGIN
         RETURN;
     END;
 
-    -- ON DELETE NO ACTION ile audit log korunur
+   
     UPDATE dbo.SistemLoglari SET BransID = NULL WHERE BransID = @BransID;
     DELETE FROM dbo.Branslar WHERE BransID = @BransID;
 END;
 GO
 
--- ---------- 4.2. SAHALAR ----------
+
 CREATE OR ALTER PROCEDURE dbo.sp_Saha_Ekle
     @BransID    INT,
     @SahaAdi    NVARCHAR(60),
@@ -947,8 +920,7 @@ GO
 
 CREATE OR ALTER PROCEDURE dbo.sp_Uye_Getir
     @UyeID            INT,
-    @PasifleriDahilEt BIT = 0   -- Varsayılan 0: Sadece aktif üye; 1: Pasif üye de getirilir
-AS
+    @PasifleriDahilEt BIT = 0  
 BEGIN
     SET NOCOUNT ON;
 
@@ -1020,7 +992,7 @@ BEGIN
         RETURN;
     END;
 
-    -- trg_Uye_Delete (INSTEAD OF DELETE) kaydı AktifMi=0 yapar ve UyeSilmeLoglari'na işler.
+    
     DELETE FROM dbo.Uyeler WHERE UyeID = @UyeID;
 END;
 GO
