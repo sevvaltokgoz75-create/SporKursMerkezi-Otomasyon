@@ -1,11 +1,4 @@
-/* ============================================================================
-   PROJE   : SporKursMerkeziDB - Spor Kurs Merkezi Otomasyonu
-   DOSYA   : 08_KursGruplari_Brans_Saha_Egitmen_Kontrol.sql
-   AÇIKLAMA: Mevcut verileri silmeden KursGruplari için Branş-Saha ve
-             Branş-Eğitmen tutarlılık kurallarını ekleyen idempotent migration.
-             (CREATE OR ALTER ile sp_KursGrubu_Ekle, sp_KursGrubu_Guncelle ve
-             TR_KursGruplari_BransSahaKontrol güncellenir.)
-   ============================================================================ */
+
 
 USE SporKursMerkeziDB;
 GO
