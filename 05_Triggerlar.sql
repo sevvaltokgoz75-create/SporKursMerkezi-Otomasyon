@@ -1,17 +1,4 @@
-/* ============================================================================
-   PROJE   : SporKursMerkeziDB - Spor Kurs Merkezi Otomasyonu
-   DOSYA   : 05_Triggerlar.sql
-   AÇIKLAMA: Modüler Trigger tanımları (ders gereksinimi değişebileceği için
-             bağımsız dosyada tutulmuştur).
-   İÇERİK  :
-     1. trg_KursKayit_Kontrol      (KursKayitlari   - AFTER INSERT, UPDATE)
-     2. trg_SahaKiralama_Otomasyon (SahaKiralamalari - AFTER INSERT, UPDATE)
-     3. trg_Brans_Fiyat_Update     (Branslar        - AFTER UPDATE)
-     4. trg_Uye_Delete             (Uyeler          - INSTEAD OF DELETE / Soft Delete)
-     5. trg_KursGrubu_Kontrol             (KursGruplari    - AFTER INSERT, UPDATE)
-     6. trg_Saha_Kapasite_Kontrol         (Sahalar         - AFTER UPDATE)
-     7. TR_KursGruplari_BransSahaKontrol  (KursGruplari    - AFTER INSERT, UPDATE)
-   ============================================================================ */
+
 
 USE SporKursMerkeziDB;
 GO
